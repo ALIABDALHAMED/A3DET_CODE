@@ -49,8 +49,26 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<IChatService, ChatService>();
 
 // Add DbContext
+var configuredConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var configuredDatabaseProvider = builder.Configuration["Database:Provider"];
+var useInMemoryDatabase =
+    string.Equals(configuredDatabaseProvider, "InMemory", StringComparison.OrdinalIgnoreCase) ||
+    (builder.Configuration["VERCEL"] == "1" &&
+     (string.IsNullOrWhiteSpace(configuredConnectionString) ||
+      configuredConnectionString.Contains(".\\SQLEXPRESS", StringComparison.OrdinalIgnoreCase) ||
+      configuredConnectionString.Contains("ENG-NANCY-AHMED", StringComparison.OrdinalIgnoreCase)));
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (useInMemoryDatabase)
+    {
+        options.UseInMemoryDatabase("A3DET_CODE_InMemory");
+    }
+    else
+    {
+        options.UseSqlServer(configuredConnectionString);
+    }
+});
 
 // Add Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>

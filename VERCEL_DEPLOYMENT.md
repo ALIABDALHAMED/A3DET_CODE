@@ -13,7 +13,9 @@ This ASP.NET Core app uses Vercel's **Container Runtime**, which is currently in
 
 ## Required configuration
 
-- `ConnectionStrings__DefaultConnection`: a connection string for a remotely hosted SQL Server reachable from Vercel. Do not use the local `.\SQLEXPRESS` connection from `appsettings.json`. Apply the EF Core migrations to that database before serving the app.
+- The app runs on Vercel without a database by default, using an in-memory EF Core database.
+- `ConnectionStrings__DefaultConnection`: optionally set this to a remotely hosted SQL Server reachable from Vercel. Do not use the local `.\SQLEXPRESS` connection from `appsettings.json`. Set `Database__Provider=SqlServer` and apply the EF Core migrations to that database before serving the app.
+- `Database__Provider`: set to `InMemory` to force the database-free mode, or `SqlServer` to use the configured hosted SQL Server connection.
 - `ASPNETCORE_ENVIRONMENT`: set to `Production` for production deployments.
 
 Vercel terminates HTTPS before forwarding requests to the container. The app trusts the forwarded protocol header when Vercel sets `VERCEL=1`, so HTTPS redirects and generated URLs use the external HTTPS scheme. The container must only receive traffic through Vercel's ingress for this proxy trust configuration.
